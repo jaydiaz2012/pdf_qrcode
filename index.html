@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to QR Wizard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="script.js"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <custom-navbar></custom-navbar>
+    
+    <main class="container mx-auto px-4 py-12">
+        <div class="max-w-3xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="p-8">
+                <div class="flex flex-col items-center mb-8">
+                    <i data-feather="file-text" class="w-16 h-16 text-indigo-600"></i>
+                    <h1 class="text-3xl font-bold text-gray-800 mt-4">PDF to QR Wizard</h1>
+                    <p class="text-gray-600 mt-2 text-center">Upload your PDF and get a shareable QR code instantly</p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-indigo-400 transition-colors duration-300" id="upload-area">
+                        <i data-feather="upload" class="w-12 h-12 mx-auto text-gray-400"></i>
+                        <p class="mt-2 text-gray-600">Drag & drop your PDF here or click to browse</p>
+                        <input type="file" id="pdf-upload" class="hidden" accept=".pdf">
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <i data-feather="sliders" class="w-5 h-5 text-gray-500 mr-2"></i>
+                            <span class="text-gray-700">QR Code Size</span>
+                        </div>
+                        <select id="qr-size" class="border border-gray-300 rounded-md px-3 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="150">Small (150px)</option>
+                            <option value="250" selected>Medium (250px)</option>
+                            <option value="350">Large (350px)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="hidden" id="qr-result">
+                        <div class="border-t border-gray-200 pt-6 mt-6">
+                            <h2 class="text-xl font-semibold text-gray-800 mb-4">Your QR Code</h2>
+                            <div class="flex flex-col md:flex-row items-center justify-between">
+                                <div class="flex-1 flex justify-center">
+                                    <div id="qr-code-container" class="p-4 border border-gray-200 rounded-lg bg-white">
+                                        <!-- QR code will be inserted here -->
+                                    </div>
+                                </div>
+                                <div class="flex-1 mt-6 md:mt-0 md:pl-8">
+                                    <div class="space-y-4">
+                                        <div>
+                                            <h3 class="text-sm font-medium text-gray-500">Download Options</h3>
+                                            <div class="flex space-x-3 mt-2">
+                                                <button class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg flex items-center">
+                                                    <i data-feather="download" class="w-4 h-4 mr-2"></i>
+                                                    PNG
+                                                </button>
+                                                <button class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg flex items-center">
+                                                    <i data-feather="download" class="w-4 h-4 mr-2"></i>
+                                                    SVG
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <h3 class="text-sm font-medium text-gray-500">Share</h3>
+                                            <div class="flex space-x-3 mt-2">
+                                                <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center">
+                                                    <i data-feather="facebook" class="w-4 h-4 mr-2"></i>
+                                                </button>
+                                                <button class="bg-blue-400 hover:bg-blue-500 text-white px-4 py-2 rounded-lg flex items-center">
+                                                    <i data-feather="twitter" class="w-4 h-4 mr-2"></i>
+                                                </button>
+                                                <button class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg flex items-center">
+                                                    <i data-feather="share-2" class="w-4 h-4 mr-2"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <custom-footer></custom-footer>
+    
+    <script src="components/navbar.js"></script>
+    <script src="components/footer.js"></script>
+    <script>
+        feather.replace();
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('pdf-upload');
+            
+            uploadArea.addEventListener('click', () => fileInput.click());
+            
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('border-indigo-400', 'bg-indigo-50');
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('border-indigo-400', 'bg-indigo-50');
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileUpload(e.dataTransfer.files[0]);
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (fileInput.files.length) {
+                    handleFileUpload(fileInput.files[0]);
+                }
+            });
+            
+            function handleFileUpload(file) {
+                if (file.type !== 'application/pdf') {
+                    alert('Please upload a PDF file');
+                    return;
+                }
+                
+                // Simulate QR code generation
+                setTimeout(() => {
+                    document.getElementById('qr-result').classList.remove('hidden');
+                    document.getElementById('qr-code-container').innerHTML = `
+                        <img src="http://static.photos/technology/250x250/42" alt="QR Code" class="w-full h-auto">
+                    `;
+                    uploadArea.innerHTML = `
+                        <div class="flex items-center justify-center">
+                            <i data-feather="check-circle" class="w-12 h-12 text-green-500"></i>
+                            <div class="ml-4">
+                                <p class="font-medium text-gray-800">${file.name}</p>
+                                <p class="text-sm text-gray-500">${(file.size / 1024).toFixed(2)} KB</p>
+                            </div>
+                        </div>
+                    `;
+                    feather.replace();
+                }, 1500);
+            }
+        });
+    </script>
+<script src="https://huggingface.co/deepsite/deepsite-badge.js"></script>
+</body>
+</html>
